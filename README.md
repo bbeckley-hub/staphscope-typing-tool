@@ -74,7 +74,7 @@
 
 ## 🎉 **What's New in v2.1.0 — SAURUS Integration & Database Refresh**
 
-**SAURUS is live.** We are proud to introduce [SAURUS (Staphylococcus aureus Unified Resource for Universal Surveillance)](https://bbeckley-hub.github.io/saurus/), a free, interactive, browser-based database that solves the biggest bottleneck in *S. aureus* genomics: **retrieving the exact subset of genomes you need.**
+**SAURUS is live.** We are proud to introduce [SAURUS (Staphylococcus aureus Unified Resource for Universal Surveillance)](saurus-db.org), a free, interactive, browser-based database that solves the biggest bottleneck in *S. aureus* genomics: **retrieving the exact subset of genomes you need.**
 
 ### The Problem
 You want all ST5 MRSA bloodstream isolates from the United States carrying with spa type t002, SCCmec type II and agr type II. In existing repositories, this means downloading multiple compressed tables, writing custom scripts to cross-reference typing, gene presence, and metadata, and manually merging files. It is slow, error-prone, and requires coding skills that many clinical and public health researchers do not have.
@@ -88,17 +88,17 @@ SAURUS puts the entire public *S. aureus* repository in your browser. With **134
 ### SAURUS by the Numbers
 | Metric | Value |
 |---|---|
-| **Genomes** | **134,299** unique *S. aureus* accessions |
-| **Typed Genomes** | **98,138** with de novo annotations |
+| **Genomes** | **134,160** unique *S. aureus* accessions |
+| **Typed Genomes** | **134,160** with de novo annotations |
 | **Typing Modules** | 11 (MLST, spa, SCCmec-CGE, SCCmec-RPet, agr, capsule, MRSA, AMR, Virulence, Plasmid, Geography) |
 | **Countries** | 139 |
 | **MRSA Rate** | 59.2% |
-| **Unique STs** | 2,116 |
-| **Unique spa Types** | 3,932 |
+| **Unique STs** | 2,738 |
+| **Unique spa Types** | 4,873 |
 
 > **No installation. No account. No API key.** SAURUS runs entirely over HTTPS on GitHub Pages, making it immune to server crashes, API rate limits, and funding deprecation.
 
-**[🚀 Explore SAURUS Now →](https://bbeckley-hub.github.io/saurus/)**
+**[🚀 Explore SAURUS Now →](saurus-db.org)**
 
 ### StaphScope v2.1.0 Improvements
 - **Refreshed spa Database** – Bundled Ridom SpaServer snapshot updated to **22,848 spa types** (865 repeats, 472,643 strains, 185 countries).
@@ -643,24 +643,43 @@ A: Use the **Web version** for convenience, small batches, and graphical interfa
 
 ## 🐛 **Troubleshooting**
 
-### Common Issues & Solutions
+Common Issues & Solutions
 
+**Issue: AMR database missing or outdated**
+>staphscope --force-update-amr-db
+
+**Issue: ABRicate database not found**
+>abricate --setupdb
+
+**Issue: MLST database missing**
+>staphscope --pull-mlst-db
+
+**Issue: Permission errors in Docker**
+>docker run --rm -u $(id -u):$(id -g) -v ... bbeckleyhub/staphscope ...
+
+**Issue: Visualization dashboard fails with "master TSV not found"**
+>Solution: Ensure the pipeline ran to completion (Staphscope_final_report/ exists)
+
+**Issue: `fastANI` fails with `libgsl.so.25: cannot open shared object file`**
+
+**Affects:** Conda/Bioconda installations primarily. This is a GSL library version mismatch — `fastANI` is compiled against GSL 2.7 (`libgsl.so.25`), but your environment may have pulled in a newer GSL (2.7.1+) that ships a different soname.
+
+**Symptom:**
+
+**fastANI: error while loading shared libraries: libgsl.so.25: cannot open shared object file: No such file or directory**
+
+**Fix (conda users):**
 ```bash
-# Issue: AMR database missing or outdated
-staphscope --force-update-amr-db
-
-# Issue: ABRicate database not found
-abricate --setupdb
-
-# Issue: MLST database missing
-staphscope --pull-mlst-db
-
-# Issue: Permission errors in Docker
-docker run --rm -u $(id -u):$(id -g) -v ... bbeckleyhub/staphscope ...
-
-# Issue: Visualization dashboard fails with "master TSV not found"
-# Solution: Ensure the pipeline ran to completion (Staphscope_final_report/ exists)
+conda activate staphscope
+conda install -c conda-forge gsl=2.7=he838d99_0
 ```
+
+**If that doesn't resolve it, downgrade `fastANI` — v1.32 is the last build known to link cleanly on most environments:**
+```bash
+conda install -c bioconda fastani=1.32
+```
+
+**Docker / Singularity users:** you should not hit this — both images bundle a compatible GSL. If you do, your image is stale; pull a fresh copy.
 
 ### Getting Help
 1. **Check existing issues**: [GitHub Issues](https://github.com/bbeckley-hub/staphscope-typing-tool/issues)
